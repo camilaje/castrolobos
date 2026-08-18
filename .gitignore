@@ -1,0 +1,25 @@
+# Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+*.iml
+
+# Firebase
+.firebase/
+firebase-debug.log
+.firebaserc
+
+# Node / Functions
+functions/node_modules/
+functions/lib/
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# macOS
+.DS_Store

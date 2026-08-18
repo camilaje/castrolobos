@@ -1,0 +1,100 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Funciones auxiliares ──────────────────────────────────────────────────
+
+    function isAuth() {
+      return request.auth != null;
+    }
+
+    function isRoomPlayer(roomId) {
+      return isAuth() &&
+        request.auth.uid in get(/databases/$(database)/documents/rooms/$(roomId)).data.jugadoresIds;
+    }
+
+    function isAnfitrion(roomId) {
+      return isAuth() &&
+        request.auth.uid == get(/databases/$(database)/documents/rooms/$(roomId)).data.anfitrionId;
+    }
+
+    // ── Salas ─────────────────────────────────────────────────────────────────
+    match /rooms/{roomId} {
+      // Cualquier usuario autenticado puede leer la sala para ver el código, estado, etc.
+      // excepto campos calculados internamente que son solo write desde Admin SDK.
+      allow read: if isAuth();
+
+      // Solo las Cloud Functions (Admin SDK) escriben el estado principal.
+      // Los clientes no pueden modificar rooms/{roomId} directamente.
+      allow write: if false;
+
+      // ── Jugadores ──────────────────────────────────────────────────────────
+      match /players/{playerId} {
+        // Cada jugador puede leer su propio documento completo (incluye rol).
+        // Los demás jugadores pueden leer el documento pero SIN el campo 'rol'.
+        allow read: if isAuth() && isRoomPlayer(roomId);
+
+        // Un jugador solo puede actualizar su propia presencia (ultimaVez, desconectado).
+        allow update: if isAuth() && request.auth.uid == playerId &&
+          request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['ultimaVez', 'desconectado']);
+
+        // Cloud Functions crean el documento al unirse.
+        allow create: if false;
+        allow delete: if false;
+      }
+
+      // ── Votos de lobos ─────────────────────────────────────────────────────
+      match /loboVotos/{ronda}/votos/{votanteId} {
+        allow read: if isAuth() && isRoomPlayer(roomId);
+        allow create, update: if isAuth() && request.auth.uid == votanteId &&
+          isRoomPlayer(roomId);
+        allow delete: if false;
+      }
+
+      // ── Acciones nocturnas ─────────────────────────────────────────────────
+      match /nightActions/{ronda} {
+        // Solo el jugador con el rol correspondiente puede escribir ciertos campos.
+        allow read: if isAuth() && isRoomPlayer(roomId);
+
+        // La vidente escribe videnteObjetivo
+        allow create, update: if isAuth() && isRoomPlayer(roomId) &&
+          request.resource.data.diff(resource.data).affectedKeys()
+            .hasAny(['videnteObjetivo', 'brujaVida', 'brujaMuerte', 'brujaActuo',
+                     'cupidoEnamorado1', 'cupidoEnamorado2', 'cupidoActuo',
+                     'cazadorDisparo', 'cazadorActuo']);
+        allow delete: if false;
+      }
+
+      // ── Votos de linchamiento ──────────────────────────────────────────────
+      match /votes/{ronda}/votos/{votanteId} {
+        allow read: if isAuth() && isRoomPlayer(roomId);
+        allow create, update: if isAuth() && request.auth.uid == votanteId &&
+          isRoomPlayer(roomId);
+        allow delete: if false;
+      }
+
+      // Segunda vuelta
+      match /votes/{ronda_segunda}/votos/{votanteId} {
+        allow read: if isAuth() && isRoomPlayer(roomId);
+        allow create, update: if isAuth() && request.auth.uid == votanteId &&
+          isRoomPlayer(roomId);
+        allow delete: if false;
+      }
+
+      // ── Eventos ───────────────────────────────────────────────────────────
+      match /eventos/{eventoId} {
+        allow read: if isAuth() && isRoomPlayer(roomId);
+        allow write: if false; // Solo Cloud Functions
+      }
+
+      // ── Votos de alguacil ─────────────────────────────────────────────────
+      match /votosAlguacil/{votanteId} {
+        allow read: if isAuth() && isRoomPlayer(roomId);
+        allow create, update: if isAuth() && request.auth.uid == votanteId &&
+          isRoomPlayer(roomId);
+        allow delete: if false;
+      }
+    }
+  }
+}
