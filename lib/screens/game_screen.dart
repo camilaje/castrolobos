@@ -259,18 +259,6 @@ class _PhasePanelState extends ConsumerState<_PhasePanel> {
   String? _brujaVidaTarget;
   String? _brujaMuerteTarget;
 
-  void _reset() {
-    setState(() {
-      _selectedId = null;
-      _selectedId2 = null;
-      _submitted = false;
-      _usaVida = false;
-      _usaMuerte = false;
-      _brujaVidaTarget = null;
-      _brujaMuerteTarget = null;
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final room = widget.room;
@@ -682,7 +670,6 @@ class _VotacionPanel extends ConsumerStatefulWidget {
 }
 
 class _VotacionPanelState extends ConsumerState<_VotacionPanel> {
-  String? _selectedId;
   bool _voted = false;
 
   @override
@@ -742,7 +729,7 @@ class _VotacionPanelState extends ConsumerState<_VotacionPanel> {
                                       _voted = true;
                                     });
                                     await ref.read(roomServiceProvider).submitVoto(
-                                        widget.roomId, widget.ronda, me!.id, p.id);
+                                        widget.roomId, widget.ronda, me.id, p.id);
                                   },
                                   style: FilledButton.styleFrom(
                                       backgroundColor: const Color(0xFF7B3FBF)),

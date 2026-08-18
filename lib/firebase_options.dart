@@ -1,16 +1,5 @@
-// IMPORTANTE: Reemplaza todos los valores de este archivo con los de tu
-// proyecto Firebase. Ejecúta `flutterfire configure` para generarlo automáticamente
-// después de crear tu proyecto en console.firebase.google.com
-//
-// Instrucciones:
-// 1. npm install -g firebase-tools
-// 2. dart pub global activate flutterfire_cli
-// 3. flutterfire configure  (dentro de la carpeta lobos_app/)
-//
-// Eso generará este archivo automáticamente con tus credenciales reales.
-
 import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
-import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb, TargetPlatform;
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
@@ -18,13 +7,13 @@ class DefaultFirebaseOptions {
     throw UnsupportedError('Solo se soporta Flutter Web en esta app.');
   }
 
-  // ⚠️ REEMPLAZA estos valores con los de tu proyecto Firebase
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'TU_API_KEY',
-    appId: 'TU_APP_ID',
-    messagingSenderId: 'TU_SENDER_ID',
-    projectId: 'TU_PROJECT_ID',
-    authDomain: 'TU_PROJECT_ID.firebaseapp.com',
-    storageBucket: 'TU_PROJECT_ID.firebasestorage.app',
+    apiKey: 'AIzaSyAmmQTTyPKmEc2ObXnMSWq1L_G4MLTzxg8',
+    appId: '1:57447341373:web:8e30cb02ad068c14597954',
+    messagingSenderId: '57447341373',
+    projectId: 'castrolobos-af031',
+    authDomain: 'castrolobos-af031.firebaseapp.com',
+    storageBucket: 'castrolobos-af031.firebasestorage.app',
+    measurementId: 'G-5LH2YTT2PS',
   );
 }
